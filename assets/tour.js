@@ -22,6 +22,12 @@
   },
   {
     "page": "purchases",
+    "selector": "#offers summary",
+    "title": "Compare supplier offers",
+    "hint": "Compare prices after trimming."
+  },
+  {
+    "page": "purchases",
     "selector": "nav [data-page=\"recipes\"]",
     "title": "nav_recipes",
     "hint": "Open Recipes to build a dish."
@@ -37,6 +43,18 @@
     "selector": "#recipe-name",
     "title": "recipe_name",
     "hint": "Name the dish. Use Next to continue."
+  },
+  {
+    "page": "recipes",
+    "selector": "#portion-check summary",
+    "title": "Check served portions",
+    "hint": "Check measured servings against the recipe."
+  },
+  {
+    "page": "recipes",
+    "selector": "#service-plan summary",
+    "title": "Prepare a service",
+    "hint": "Combine dishes and deduct prepared stock."
   },
   {
     "page": "recipes",

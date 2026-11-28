@@ -25,6 +25,8 @@
       <button class="btn btn-primary" onclick="showRecipeForm()" data-i18n="recipes_add_btn">
         Add recipe
       </button>
+      <details class="mt-20" id="portion-check"><summary><span data-phrase="Check served portions">Check served portions</span></summary><div class="mt-20"></div></details>
+      <details class="mt-20" id="service-plan"><summary><span data-phrase="Prepare a service">Prepare a service</span></summary><div class="mt-20"></div></details>
       <!-- Recipe form -->
       <div id="recipe-form-wrapper" class="hidden mt-20">
         <h2 id="recipe-form-title" data-i18n="recipes_form_title">Add a new recipe</h2>
@@ -76,6 +78,7 @@
     <script src="assets/costing.js"></script>
     <script src="assets/app.js"></script>
     <script src="assets/recipes.js"></script>
+    <script src="assets/kitchen-tools.js"></script>
     <script src="assets/tour.js"></script>
     <script>
       document.addEventListener('DOMContentLoaded', function () {
