@@ -586,6 +586,7 @@
    * remains unchanged.
    */
   const phrases = {
+    "No visible change per portion in active recipes.": ["Costul afișat pe porție pentru rețetele active rămâne același.","El coste mostrado por ración de las recetas activas sigue igual.","Le coût affiché par portion des recettes actives reste identique.","Il costo visualizzato per porzione delle ricette attive resta invariato."],
     "Dark mode": ["Mod întunecat","Modo oscuro","Mode sombre","Modalità scura"],
     "Light mode": ["Mod luminos","Modo claro","Mode clair","Modalità chiara"],
     "Name the ingredient. Use Next to continue.": ["Introdu numele ingredientului. Apasă Înainte pentru a continua.","Escribe el nombre del ingrediente y pulsa Siguiente.","Saisissez le nom de l’ingrédient puis cliquez sur Suivant.","Inserisci il nome dell’ingrediente e premi Avanti."],

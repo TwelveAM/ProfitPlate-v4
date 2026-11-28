@@ -415,7 +415,7 @@
       return p;
     }
     // Render "Recently updated"
-    function renderRecent() {
+    function renderRecent(savedId, message) {
       if (!recentList) return;
       recentList.innerHTML = "";
       if (!purchases.length) {
@@ -450,6 +450,12 @@
         }
         card.appendChild(title);
         card.appendChild(meta);
+        if (item.id === savedId) {
+          const status = document.createElement("div");
+          status.setAttribute("role", "status");
+          status.textContent = message;
+          card.appendChild(status);
+        }
         recentList.appendChild(card);
       });
     }
@@ -616,20 +622,30 @@
       // Persist through store
       const before = purchases.slice();
       try { ppStore.upsertPurchase(obj); } catch (error) { alert(ppText(error.message)); return; }
+      const parts = [ppText("Saved")];
       if (existing) {
-        const changes = recipes.filter(r => !r.archived).map(r => {
-          const delta = Kitchen.cost(r, purchases, recipes).portion - Kitchen.cost(r, before, recipes).portion;
-          return Math.abs(delta) > 1e-9 ? r.name + ": " + (delta > 0 ? "+" : "") + delta.toLocaleString(settings.language || "en", {style:"currency", currency:settings.currency || "EUR", minimumFractionDigits: 2, maximumFractionDigits: 4}) : "";
-        }).filter(Boolean);
-        if (changes.length) alert(ppText("Current cost change per portion") + "\n" + changes.join("\n"));
+        const money = new Intl.NumberFormat(settings.locale === "us" ? "en-US" : (settings.language === "en" || !settings.language ? "de-DE" : settings.language), {
+          style: "currency", currency: settings.currency || "EUR",
+          signDisplay: "always", minimumFractionDigits: 2, maximumFractionDigits: 4
+        });
+        const changes = [];
+        for (const recipe of recipes.filter(recipe => !recipe.archived)) {
+          const previous = Kitchen.cost(recipe, before, recipes).portion;
+          const current = Kitchen.cost(recipe, purchases, recipes).portion;
+          const delta = current - previous;
+          if (Math.abs(delta) >= 0.00005) changes.push(recipe.name + " " + money.format(delta));
+        }
+        if (changes.length) {
+          parts.push(ppText("Current cost change per portion") + ": " + changes.join(" · "));
+        } else if (existing.pricePerUnit !== price || existing.unit !== unit || (existing.yieldPercent ?? 100) !== obj.yieldPercent) {
+          parts.push(ppText("No visible change per portion in active recipes."));
+        }
       }
-      purchases = ppStore.getPurchases();
-      alert(ppText("Saved"));
       editingId = null;
       purchaseForm.reset();
       addFormWrapper.classList.add("hidden");
       if (historyBlock) historyBlock.classList.add("hidden");
-      renderRecent();
+      renderRecent(id, parts.join(" · "));
       renderTable();
     });
   }
