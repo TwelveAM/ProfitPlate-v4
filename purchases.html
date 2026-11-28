@@ -1,0 +1,193 @@
+<!-- ProfitPlate v4 Purchases Page -->
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Purchases – ProfitPlate v4</title>
+    <link rel="stylesheet" href="assets/styles.css" />
+    <!-- Translation helper -->
+    <script src="assets/lang.js"></script>
+  </head>
+  <body>
+    <div id="site-header"></div>
+    <div class="page">
+      <h1 data-i18n="purchases_title">Purchases</h1>
+      <p class="text-muted" style="margin-bottom:24px;" data-i18n="purchases_intro">
+        This is your ingredient base. Add items you buy, organise them by
+        category, and keep supplier prices up to date. Recipes will use
+        everything you add here.
+      </p>
+      <button class="btn btn-primary" onclick="toggleAddForm()" data-i18n="purchases_add_btn">
+        Add item
+      </button>
+      <!-- Add item form -->
+      <div id="add-item-form" class="mt-20 hidden">
+        <h2 id="add-item-title" data-i18n="purchases_add_title">Add a new purchase item</h2>
+        <form id="purchase-form">
+          <div style="margin-bottom:16px;">
+            <label for="item-name" data-i18n="field_name">Name</label><br />
+            <input id="item-name" required />
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:16px; margin-bottom:16px;">
+            <div style="flex:1; min-width:200px;">
+              <label for="item-category" data-i18n="field_category">Category</label><br />
+              <select id="item-category">
+                <option value="" data-phrase="Select…">Select…</option>
+                <option value="Meat &amp; Fish" data-phrase="Meat &amp; Fish">Meat &amp; Fish</option>
+                <option value="Dairy &amp; Eggs" data-phrase="Dairy &amp; Eggs">Dairy &amp; Eggs</option>
+                <option value="Vegetables &amp; Fruit" data-phrase="Vegetables &amp; Fruit">Vegetables &amp; Fruit</option>
+                <option value="Dry Goods" data-phrase="Dry Goods">Dry Goods</option>
+                <option value="Spices &amp; Condiments" data-phrase="Spices &amp; Condiments">Spices &amp; Condiments</option>
+                <option value="Other" data-phrase="Other">Other</option>
+              </select>
+            </div>
+            <div style="flex:1; min-width:200px;">
+              <label for="item-subtype" data-i18n="field_subtype">Sub‑type</label><br />
+              <select id="item-subtype">
+                <option value="" data-phrase="Select…">Select…</option>
+              </select>
+            </div>
+            <div style="flex:1; min-width:200px;">
+              <label for="item-unit" data-i18n="field_unit">Unit (for recipes)</label><br />
+              <select id="item-unit">
+                <option value="kg">kg</option>
+                <option value="g">gr</option>
+                <option value="l">L</option>
+                <option value="ml">ml</option>
+                <option value="pcs">pcs</option>
+              </select>
+            </div>
+            <div style="flex:1; min-width:200px;">
+              <label for="item-price" data-i18n="field_price">Purchase price (per recipe unit)</label><br />
+              <input id="item-price" type="number" min="0" step="0.0001" /><br />
+              <label for="item-yield" data-phrase="Usable yield (%)">Usable yield (%)</label><br />
+              <input id="item-yield" type="number" min="0.001" max="100" step="any" value="100" required />
+            </div>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:16px; margin-bottom:16px;">
+            <div style="flex:1; min-width:200px;">
+              <label for="item-supplier" data-i18n="field_supplier">Supplier</label><br />
+              <input id="item-supplier" />
+            </div>
+            <div style="flex:1; min-width:200px;">
+              <label for="item-invoice-number" data-i18n="field_invoice_number">Invoice number</label><br />
+              <input id="item-invoice-number" />
+            </div>
+            <div style="flex:1; min-width:200px;">
+              <label for="item-invoice-date" data-i18n="field_invoice_date">Invoice date</label><br />
+              <input id="item-invoice-date" type="date" />
+            </div>
+          </div>
+          <div style="margin-bottom:16px;">
+            <label for="item-notes" data-i18n="field_notes">Notes (storage, etc.)</label><br />
+            <textarea id="item-notes" rows="2"></textarea>
+          </div>
+          <!-- Pack helper -->
+          <details style="margin-bottom:16px;">
+            <summary style="cursor:pointer;" data-i18n="pack_helper_summary">Use pack helper</summary>
+            <p class="text-muted" style="margin-top:8px;" data-i18n="pack_example">
+              Example: 100 gr for 5 € → auto‑converts price per unit.
+            </p>
+            <div style="display:flex; flex-wrap:wrap; gap:16px; margin-top:8px;">
+              <div style="flex:1; min-width:160px;">
+                <label for="pack-qty" data-i18n="pack_quantity">Pack quantity</label><br />
+                <input id="pack-qty" type="number" min="0" step="0.001" />
+              </div>
+              <div style="flex:1; min-width:160px;">
+                <label for="pack-unit" data-i18n="pack_unit">Pack unit</label><br />
+                <select id="pack-unit">
+                  <option value="kg">kg</option>
+                  <option value="g">gr</option>
+                  <option value="l">L</option>
+                  <option value="ml">ml</option>
+                  <option value="pcs">pcs</option>
+                </select>
+              </div>
+              <div style="flex:1; min-width:160px;">
+                <label for="pack-price" data-i18n="pack_price">Pack price (€)</label><br />
+                <input id="pack-price" type="number" min="0" step="0.0001" />
+              </div>
+              <div style="display:flex; align-items:end;">
+                <button type="button" class="btn btn-secondary" onclick="fillPriceFromPack()" data-i18n="pack_use">
+                  Use pack
+                </button>
+              </div>
+            </div>
+          </details>
+          <!-- Price history -->
+          <div id="price-history-block" class="hidden mt-20">
+            <h3 data-i18n="price_history_title">Price history</h3>
+            <p class="text-muted" data-i18n="price_history_desc">
+              Last 10 recorded price changes for this ingredient (newest first).
+            </p>
+            <table>
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Price / unit</th>
+                </tr>
+              </thead>
+              <tbody id="price-history-body"></tbody>
+            </table>
+          </div>
+          <div style="margin-top:24px; display:flex; gap:12px;">
+            <button type="button" class="btn btn-secondary" onclick="toggleAddForm()" data-i18n="btn_cancel">
+              Cancel
+            </button>
+            <button type="submit" class="btn btn-primary" data-i18n="btn_save_item">Save item</button>
+          </div>
+        </form>
+      </div>
+      <hr />
+      <h2 data-i18n="recently_updated_title">Recently updated</h2>
+      <div id="recent-list" class="mt-10"></div>
+      <hr />
+      <h2 data-i18n="all_ingredients_title">All ingredients</h2>
+      <div style="display:flex; flex-wrap:wrap; gap:16px; align-items:center; margin-bottom:12px;">
+        <input id="search-input" type="search" style="flex:1; min-width:200px;" data-i18n-placeholder="search_placeholder" placeholder="Search…" />
+        <select id="category-filter" style="min-width:200px;">
+          <option value="" data-i18n="all_categories_option">All categories</option>
+          <option value="Meat &amp; Fish" data-phrase="Meat &amp; Fish">Meat &amp; Fish</option>
+          <option value="Dairy &amp; Eggs" data-phrase="Dairy &amp; Eggs">Dairy &amp; Eggs</option>
+          <option value="Vegetables &amp; Fruit" data-phrase="Vegetables &amp; Fruit">Vegetables &amp; Fruit</option>
+          <option value="Dry Goods" data-phrase="Dry Goods">Dry Goods</option>
+          <option value="Spices &amp; Condiments" data-phrase="Spices &amp; Condiments">Spices &amp; Condiments</option>
+          <option value="Other" data-phrase="Other">Other</option>
+        </select>
+        <button type="button" class="btn btn-secondary" onclick="window.print()" data-i18n="btn_print_list">
+          Print list
+        </button>
+      </div>
+      <table id="ingredients-table">
+        <thead>
+          <tr>
+            <th data-i18n="table_ingredient">Ingredient</th>
+            <th data-i18n="table_category">Category</th>
+            <th data-i18n="table_subtype">Sub‑type</th>
+            <th data-i18n="table_supplier">Supplier</th>
+            <th data-i18n="table_invoice">Invoice #</th>
+            <th data-i18n="table_unit">Unit</th>
+            <th data-i18n="table_price">Latest price</th>
+            <th data-i18n="table_updated">Last updated</th>
+            <th data-i18n="table_actions">Actions</th>
+          </tr>
+        </thead>
+        <tbody id="purchase-table"></tbody>
+      </table>
+    </div>
+    <!-- Scripts -->
+    <script src="assets/header.js"></script>
+    <script src="assets/costing.js"></script>
+    <script src="assets/app.js"></script>
+    <script src="assets/tour.js"></script>
+    <script>
+      document.addEventListener('DOMContentLoaded', function () {
+        if (typeof renderHeader === 'function') renderHeader('purchases');
+        // Apply translations after header has rendered
+        if (typeof translatePage === 'function') translatePage();
+      });
+    </script>
+  </body>
+</html>

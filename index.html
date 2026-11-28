@@ -1,0 +1,112 @@
+<!-- ProfitPlate v4 Home Page -->
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ProfitPlate v4 – Know your profit per plate</title>
+    <!-- Unified styles for all pages -->
+    <link rel="stylesheet" href="assets/styles.css" />
+    <!-- Translation helper -->
+    <script src="assets/lang.js"></script>
+  </head>
+  <body>
+    <!-- Shared header will be rendered here -->
+    <div id="site-header"></div>
+    <div class="page">
+      <!-- Hero section with call to action -->
+      <section class="home-hero" style="text-align:center; margin-bottom:40px;">
+        <h1 data-i18n="home_headline" style="font-size:2.2rem; font-weight:700; margin-bottom:16px;">
+          Stop guessing. Know your dish cost.
+        </h1>
+        <p data-i18n="home_p1" style="font-size:1.1rem; max-width:600px; margin:0 auto 24px;">
+          ProfitPlate helps small restaurants calculate real cost per dish, cost per
+          portion and profit margin — in seconds.
+        </p>
+        <div>
+          <a class="btn btn-primary" href="purchases.html" data-phrase="Cost a dish">Cost a dish</a>
+          <button id="btn-example" class="btn btn-secondary" data-phrase="Explore an example">Explore an example</button>
+          <button data-phrase="Guided tour" id="btn-how-it-works" class="btn btn-primary">
+            See how it works
+          </button>
+        </div>
+      </section>
+      <!-- Feature highlights -->
+      <section class="feature-list">
+        <h2 data-i18n="feature_costing_title">Ingredient‑based costing</h2>
+        <p data-i18n="feature_costing_desc">
+          Add ingredients once, use them in any recipe. ProfitPlate calculates
+          cost per portion automatically using your latest supplier prices.
+        </p>
+        <h2 data-i18n="feature_live_title">Live price updates</h2>
+        <p data-i18n="feature_live_desc">
+          Update supplier prices once and see every affected dish update instantly.
+          Perfect when butter, pancetta, salmon or fries jump in price overnight.
+        </p>
+        <h2 data-i18n="feature_built_title">Built for real kitchens</h2>
+        <p data-i18n="feature_built_desc">
+          Designed by a working chef, not an accountant. Simple enough to use
+          during service, powerful enough for menu‑planning days.
+        </p>
+        <h2 data-phrase="Production sheet">Production sheet</h2>
+        <p data-phrase="Print ingredient quantities for the service.">Print ingredient quantities for the service.</p>
+      </section>
+      <hr />
+      <!-- How it fits in your day -->
+      <section>
+        <h2 data-i18n="how_fits_title">How ProfitPlate fits in your day</h2>
+        <ol style="max-width:700px; margin:0 auto; padding-left:18px;">
+          <li style="margin-bottom:12px;">
+            <strong data-i18n="how_step1_title">Update your Purchases.</strong>
+            <span data-i18n="how_step1_desc">
+              Add or edit items from your latest invoices — butter, pancetta, flour. Set category, sub‑type, unit
+              and price (or use the pack helper if the invoice is weird).
+            </span>
+          </li>
+          <li style="margin-bottom:12px;">
+            <strong data-i18n="how_step2_title">Build your Recipes.</strong>
+            <span data-i18n="how_step2_desc">
+              Pick ingredients from Purchases, set the quantities you actually use in the dish. ProfitPlate calculates
+              batch cost and cost per portion automatically.
+            </span>
+          </li>
+          <li>
+            <strong data-i18n="how_step3_title">Check margin &amp; iterate.</strong>
+            <span data-i18n="how_step3_desc">
+              Adjust selling price until the margin looks healthy. When you’re happy, print a clean sheet or
+              keep it for later.
+            </span>
+          </li>
+        </ol>
+      </section>
+      <hr />
+      <section>
+        <h2 data-i18n="where_today_title">Where the app is today</h2>
+        <p data-i18n="data_intro">ProfitPlate keeps everything in your browser.</p>
+      </section>
+    </div>
+    <!-- Scripts -->
+    <script src="assets/header.js"></script>
+    <script src="assets/costing.js"></script>
+    <script src="assets/app.js"></script>
+    <script src="assets/tour.js"></script>
+    <script>
+      if (window.ppStore.getRecipes().length && !location.search && !localStorage.getItem("pp4_tour_state")) location.replace("recipes.html");
+      document.getElementById("btn-example").onclick = () => {
+        window.ppLoadSampleDataFromTour();
+        location.href = "recipes.html";
+      };
+      // Render the header when the page loads
+      document.addEventListener('DOMContentLoaded', function () {
+        if (typeof renderHeader === 'function') {
+          renderHeader('home');
+        }
+        // Apply translations after header has rendered
+        if (typeof translatePage === 'function') {
+          translatePage();
+        }
+      });
+    </script>
+  </body>
+</html>

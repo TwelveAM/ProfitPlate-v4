@@ -1,0 +1,86 @@
+<!-- ProfitPlate v4 Recipes Page -->
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Recipes – ProfitPlate v4</title>
+    <link rel="stylesheet" href="assets/styles.css" />
+    <!-- Translation helper -->
+    <script src="assets/lang.js"></script>
+  </head>
+  <body>
+    <div id="site-header"></div>
+    <div class="page">
+      <h1 data-i18n="recipes_title">Recipes</h1>
+      <p class="text-muted" style="margin-bottom:24px;" data-i18n="recipes_intro">
+        Build your recipes by picking ingredients from Purchases and see cost per
+        portion, selling price and margin. Each recipe is saved locally in your
+        browser.
+      </p>
+      <button class="btn btn-primary" onclick="showRecipeForm()" data-i18n="recipes_add_btn">
+        Add recipe
+      </button>
+      <!-- Recipe form -->
+      <div id="recipe-form-wrapper" class="hidden mt-20">
+        <h2 id="recipe-form-title" data-i18n="recipes_form_title">Add a new recipe</h2>
+        <form id="recipe-form">
+          <input type="hidden" id="recipe-id" />
+          <div style="margin-bottom:16px;">
+            <label for="recipe-name" data-i18n="recipe_name">Name</label><br />
+            <input id="recipe-name" required />
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:16px; margin-bottom:16px;">
+            <div style="flex:1; min-width:200px;">
+              <label for="recipe-portions" data-i18n="recipe_portions">Portions per batch</label><br />
+              <input id="recipe-portions" type="number" min="1" step="1" />
+            </div>
+            <div style="flex:1; min-width:200px;">
+              <label for="recipe-price" data-i18n="recipe_price">Selling price (optional)</label><br />
+              <input id="recipe-price" type="number" min="0" step="0.01" />
+            </div>
+          </div>
+          <details><summary data-phrase="Batch output">Batch output</summary>
+            <label for="output-qty" data-phrase="Finished quantity">Finished quantity</label><br />
+              <input id="output-qty" type="number" min="0.000001" step="any" />
+            <label for="output-unit" data-phrase="Output unit">Output unit</label><br />
+              <select id="output-unit"><option>pcs</option><option>kg</option><option>g</option><option>l</option><option>ml</option></select>
+          </details>
+          <div id="ingredients-container" style="margin-bottom:16px;"></div>
+          <button type="button" class="btn btn-secondary" onclick="addIngredientRow()" data-i18n="add_ingredient_btn">
+            Add ingredient
+          </button>
+          <div style="margin-top:24px; display:flex; gap:12px;">
+            <button type="button" class="btn btn-secondary" onclick="hideRecipeForm()" data-i18n="btn_cancel">
+              Cancel
+            </button>
+            <button type="submit" class="btn btn-primary" data-i18n="btn_save_recipe">Save recipe</button>
+          </div>
+        </form>
+      </div>
+      <hr />
+      <div style="display:flex; flex-wrap:wrap; gap:16px; align-items:center; margin-top:20px;">
+        <input id="recipe-search" type="search" style="flex:1; min-width:200px;" data-i18n-placeholder="recipe_search_placeholder" placeholder="Search recipes…" />
+        <label style="display:flex; align-items:center; gap:6px;">
+          <input type="checkbox" id="show-archived-toggle" />
+          <span data-i18n="show_archived_label">Show archived</span>
+        </label>
+      </div>
+      <div id="recipes-list" class="mt-20"></div>
+    </div>
+    <!-- Scripts -->
+    <script src="assets/header.js"></script>
+    <script src="assets/costing.js"></script>
+    <script src="assets/app.js"></script>
+    <script src="assets/recipes.js"></script>
+    <script src="assets/tour.js"></script>
+    <script>
+      document.addEventListener('DOMContentLoaded', function () {
+        if (typeof renderHeader === 'function') renderHeader('recipes');
+        // Apply translations after header has rendered
+        if (typeof translatePage === 'function') translatePage();
+      });
+    </script>
+  </body>
+</html>
