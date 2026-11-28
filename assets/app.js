@@ -7,13 +7,17 @@
   // ===========================
   // Storage helpers
   // ===========================
-  const stateKey = "profitplate.v4";
-  const initial = JSON.parse(localStorage.getItem(stateKey) || "{}");
+  const workspaceKey = "profitplate.v4";
+  const demoKey = workspaceKey + ".example";
+  const exampleMode = sessionStorage.getItem(demoKey + ".active") === "1";
+  const storage = exampleMode ? sessionStorage : localStorage;
+  const stateKey = exampleMode ? demoKey : workspaceKey;
+  const initial = JSON.parse(storage.getItem(stateKey) || "{}");
   let purchases = initial.purchases || [];
   let recipes = initial.recipes || [];
   let settings = initial.settings || {};
   function persist(nextPurchases = purchases, nextRecipes = recipes, nextSettings = settings) {
-    localStorage.setItem(stateKey, JSON.stringify({purchases: nextPurchases, recipes: nextRecipes, settings: nextSettings}));
+    storage.setItem(stateKey, JSON.stringify({purchases: nextPurchases, recipes: nextRecipes, settings: nextSettings}));
     purchases = nextPurchases;
     recipes = nextRecipes;
     settings = nextSettings;
@@ -22,7 +26,6 @@
     if (event.key === stateKey) window.location.reload();
   });
   function seedDemoData() {
-    if (purchases.length || recipes.length) { alert(ppText("Examples require an empty workspace.")); return; }
     const now = new Date().toISOString();
     const demoPurchases = [
       {
@@ -286,7 +289,25 @@
    * recipes, seed the same demo data used on first run. This enables users to
    * see how Purchases and Recipes pages look without adding everything by hand.
    */
-  window.ppLoadSampleDataFromTour = seedDemoData;
+  if (exampleMode && !storage.getItem(demoKey)) {
+    settings = JSON.parse(localStorage.getItem(workspaceKey) || "{}").settings || {};
+    seedDemoData();
+  }
+  window.ppExample = {
+    active: exampleMode,
+    open() {
+      sessionStorage.removeItem(demoKey);
+      sessionStorage.removeItem("pp4_tour_steps");
+      sessionStorage.setItem(demoKey + ".active", "1");
+      location.assign("recipes.html");
+    },
+    close() {
+      sessionStorage.removeItem(demoKey + ".active");
+      sessionStorage.removeItem(demoKey);
+      sessionStorage.removeItem("pp4_tour_steps");
+      location.assign("index.html?home");
+    }
+  };
   // ===========================
   // Purchases page behaviour
   // ===========================

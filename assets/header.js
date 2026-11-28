@@ -43,6 +43,16 @@
   </div>
 </header>
     `;
+    if (window.ppExample?.active) {
+      const item = document.createElement("li");
+      const exit = document.createElement("button");
+      exit.className = "btn btn-secondary";
+      exit.dataset.phrase = "Exit example";
+      exit.textContent = ppText("Exit example");
+      exit.onclick = window.ppExample.close;
+      item.appendChild(exit);
+      host.querySelector(".nav-list").appendChild(item);
+    }
     host.querySelectorAll(".nav-link").forEach((link) => {
       const page = link.getAttribute("data-page");
       if (page === activePage) {

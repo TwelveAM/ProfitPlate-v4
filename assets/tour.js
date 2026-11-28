@@ -1,129 +1,76 @@
-// assets/tour.js (v2)
-// Improved guided tour with arrow pointing to highlighted element.
-
 (function () {
-  const TOUR_STATE_KEY = "pp4_tour_state";
-  // Determine the current page based on URL
-  const PAGE_ID = (function () {
-    const path = window.location.pathname;
-    if (path.endsWith("purchases.html")) return "purchases";
-    if (path.endsWith("recipes.html")) return "recipes";
-    if (path.endsWith("settings.html")) return "settings";
-    return "home";
-  })();
-
-  function pageToUrl(page) {
-    switch (page) {
-      case "home":
-        return "index.html?home";
-      case "purchases":
-        return "purchases.html";
-      case "recipes":
-        return "recipes.html";
-      case "settings":
-        return "settings.html";
-      default:
-        return "index.html";
-    }
+  const key = "pp4_tour_steps";
+  const page = location.pathname.split("/").pop().replace(".html", "") || "index";
+  const steps = [
+  {
+    "page": "index",
+    "selector": "nav [data-page=\"purchases\"]",
+    "title": "nav_purchases",
+    "hint": "Open Purchases to enter supplier prices."
+  },
+  {
+    "page": "purchases",
+    "selector": "[data-i18n=\"purchases_add_btn\"]",
+    "title": "purchases_add_btn",
+    "hint": "Open the ingredient form here."
+  },
+  {
+    "page": "purchases",
+    "selector": "#item-name",
+    "title": "field_name",
+    "hint": "Name the ingredient. Use Next to continue."
+  },
+  {
+    "page": "purchases",
+    "selector": "nav [data-page=\"recipes\"]",
+    "title": "nav_recipes",
+    "hint": "Open Recipes to build a dish."
+  },
+  {
+    "page": "recipes",
+    "selector": "[data-i18n=\"recipes_add_btn\"]",
+    "title": "recipes_add_btn",
+    "hint": "Open the recipe form here."
+  },
+  {
+    "page": "recipes",
+    "selector": "#recipe-name",
+    "title": "recipe_name",
+    "hint": "Name the dish. Use Next to continue."
+  },
+  {
+    "page": "recipes",
+    "selector": "nav [data-page=\"settings\"]",
+    "title": "nav_settings",
+    "hint": "Open Settings to adjust costing and backups."
+  },
+  {
+    "page": "settings",
+    "selector": "#auto-recalc-toggle",
+    "title": "auto_recalc_label",
+    "hint": "This switch chooses live or fixed prices."
+  },
+  {
+    "page": "settings",
+    "selector": "#target-cost",
+    "title": "Target food cost (%)",
+    "hint": "Set the food cost percentage used for target prices."
+  },
+  {
+    "page": "settings",
+    "selector": "#export-data-btn",
+    "title": "export_data_btn",
+    "hint": "Download a backup with this button."
   }
-
-  // Tour steps across pages
-  const STEPS = [
-    // HOME
-    {
-      id: "home-intro",
-      page: "home",
-      selector: ".hero-banner",
-      title: "home_headline",
-      text: "home_p1",
-      panelPlacement: "bottom"
-    },
-    {
-      id: "home-nav",
-      page: "home",
-      selector: "nav .nav-link[href='purchases.html']",
-      title: "Guided tour",
-      text: "how_step1_desc",
-      panelPlacement: "bottom"
-    },
-    // PURCHASES
-    {
-      id: "purchases-table",
-      page: "purchases",
-      // highlight the main ingredients table explicitly via an id to avoid matching hidden tables
-      selector: "#ingredients-table",
-      title: "purchases_title",
-      text: "purchases_intro",
-      panelPlacement: "bottom"
-    },
-    // RECIPES
-    {
-      id: "recipes-overview",
-      page: "recipes",
-      // highlight the container that will display recipe cards
-      selector: "#recipes-list",
-      title: "recipes_title",
-      text: "recipes_intro",
-      panelPlacement: "bottom"
-    },
-    // SETTINGS – Behaviour
-    {
-      id: "settings-behaviour",
-      page: "settings",
-      selector: "#settings-behaviour",
-      title: "settings_behaviour",
-      text: "auto_recalc_desc",
-      panelPlacement: "bottom",
-      highlightOffset: { top: 8, bottom: 8, left: 0, right: 0 }
-    },
-    // SETTINGS – Data & local storage
-    {
-      id: "settings-data",
-      page: "settings",
-      selector: "#settings-data",
-      title: "import_export_title",
-      text: "data_intro",
-      panelPlacement: "bottom",
-      showDemoButton: true,
-      highlightOffset: { top: 4, bottom: 4, left: 0, right: 0 }
-    }
-  ];
-
-  // DOM elements for overlay
-  let backdropEl = null;
-  let highlightEl = null;
-  let panelEl = null;
-  let currentIndex = null;
-
-  function readState() {
-    try {
-      const raw = localStorage.getItem(TOUR_STATE_KEY);
-      return raw ? JSON.parse(raw) : null;
-    } catch (e) {
-      return null;
-    }
-  }
-
-  function saveState(state) {
-    try {
-      if (!state) {
-        localStorage.removeItem(TOUR_STATE_KEY);
-      } else {
-        localStorage.setItem(TOUR_STATE_KEY, JSON.stringify(state));
-      }
-    } catch (e) {
-      // ignore
-    }
-  }
-
-  function ensureChrome() {
-    if (backdropEl) return;
+];
+  let index = -1, target, frame, panel, highlight;
+  function mount() {
     const style = document.createElement("style");
     style.textContent = `
       .pp-tour-backdrop {
         position: fixed;
         inset: 0;
-        background: rgba(0,0,0,0.55);
+        pointer-events: none;
         z-index: 9998;
       }
       .pp-tour-highlight {
@@ -137,7 +84,10 @@
       }
       .pp-tour-panel {
         position: fixed;
-        max-width: 520px;
+        box-sizing: border-box;
+        width: min(568px, calc(100vw - 24px));
+        max-height: calc(100vh - 28px);
+
         padding: 20px 24px 16px;
         background: #ffffff;
         border-radius: 16px;
@@ -155,6 +105,11 @@
         border-left: 8px solid transparent;
         border-right: 8px solid transparent;
         border-bottom: 8px solid #ffffff;
+      }
+      .pp-tour-panel.above::before {
+        top: auto;
+        bottom: -8px;
+        transform: translateX(-50%) rotate(180deg);
       }
       .pp-tour-title {
         font-size: 18px;
@@ -193,170 +148,96 @@
       }
     `;
     document.head.appendChild(style);
-    backdropEl = document.createElement("div");
-    backdropEl.className = "pp-tour-backdrop";
-    highlightEl = document.createElement("div");
-    highlightEl.className = "pp-tour-highlight";
-    highlightEl.style.display = "none";
-    panelEl = document.createElement("div");
-    panelEl.className = "pp-tour-panel";
-    panelEl.style.display = "none";
-    document.body.appendChild(backdropEl);
-    document.body.appendChild(highlightEl);
-    document.body.appendChild(panelEl);
+    highlight = document.createElement("div");
+    highlight.className = "pp-tour-highlight";
+    panel = document.createElement("section");
+    panel.className = "pp-tour-panel";
+    panel.setAttribute("role","dialog");
+    panel.setAttribute("aria-labelledby","pp-tour-title");
+    document.body.append(highlight, panel);
   }
-
-  function endTour() {
-    currentIndex = null;
-    saveState(null);
-    if (backdropEl) backdropEl.style.display = "none";
-    if (highlightEl) highlightEl.style.display = "none";
-    if (panelEl) panelEl.style.display = "none";
+  function position() {
+    if (!target) return;
+    const rect = target.getBoundingClientRect();
+    const box = panel.getBoundingClientRect();
+    const pad = 4, gap = 14;
+    Object.assign(highlight.style, {
+      left: rect.left - pad + "px", top: rect.top - pad + "px",
+      width: rect.width + 2 * pad + "px", height: rect.height + 2 * pad + "px",
+      boxSizing: "border-box"
+    });
+    const center = rect.left + rect.width / 2;
+    const left = Math.max(12, Math.min(center - box.width / 2, innerWidth - box.width - 12));
+    const above = innerHeight - rect.bottom < box.height + gap + 8 && rect.top > innerHeight - rect.bottom;
+    panel.classList.toggle("above", above);
+    panel.style.left = left + "px";
+    panel.style.top = Math.max(8, Math.min(innerHeight - box.height - 8, above ? rect.top - gap - box.height : rect.bottom + gap)) + "px";
+    panel.style.setProperty("--arrow-left", Math.max(12, Math.min(box.width - 12, center - left)) + "px");
   }
-
-  function goToStep(newIndex) {
-    if (newIndex < 0 || newIndex >= STEPS.length) {
-      endTour();
+  function schedule() {
+    cancelAnimationFrame(frame);
+    if (target) frame = requestAnimationFrame(position);
+  }
+  function end() {
+    sessionStorage.removeItem(key);
+    index = -1;
+    if (panel) { panel.hidden = true; highlight.hidden = true; }
+    target?.focus({preventScroll:true});
+    target = null;
+  }
+  function go(i) {
+    const step = steps[i];
+    if (!step) return end();
+    sessionStorage.setItem(key, String(i));
+    if (step.page !== page) {
+      location.assign(step.page === "index" ? "index.html?home" : step.page + ".html");
       return;
     }
-    const nextStep = STEPS[newIndex];
-    // If step is on another page, save state and navigate
-    if (nextStep.page !== PAGE_ID) {
-      saveState({ active: true, index: newIndex });
-      window.location.href = pageToUrl(nextStep.page);
-      return;
+    if (step.selector === "#item-name" && document.getElementById("add-item-form").classList.contains("hidden")) window.toggleAddForm();
+    if (step.selector === "#recipe-name" && document.getElementById("recipe-form-wrapper").classList.contains("hidden")) window.showRecipeForm();
+    target = document.querySelector(step.selector);
+    if (!target) return end();
+    index = i;
+    if (!panel) mount();
+    panel.hidden = highlight.hidden = false;
+    panel.innerHTML = '<div class="pp-tour-title" id="pp-tour-title"></div><div class="pp-tour-text"></div><div class="pp-tour-footer"></div>';
+    panel.firstElementChild.textContent = ppText(step.title);
+    panel.children[1].textContent = ppText(step.hint);
+    function button(label, kind, action) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "pp-tour-btn pp-tour-btn-" + kind;
+      btn.textContent = ppText(label);
+      btn.onclick = action;
+      panel.lastElementChild.appendChild(btn);
     }
-    currentIndex = newIndex;
-    saveState({ active: true, index: currentIndex });
-    renderCurrentStep();
+    button("Exit", "ghost", end);
+    if (i) button("Back", "secondary", () => go(i - 1));
+    button(i === steps.length - 1 ? "Finish" : "Next", "primary", () => go(i + 1));
+    target.scrollIntoView({behavior:"instant", block:"center", inline:"nearest"});
+    panel.lastElementChild.lastElementChild.focus({preventScroll:true});
+    position();
+    schedule();
   }
-
-  function renderCurrentStep() {
-    if (currentIndex == null) return;
-    ensureChrome();
-    const step = STEPS[currentIndex];
-    // Default: hide highlight
-    highlightEl.style.display = "none";
-    let targetRect = null;
-    let targetEl = null;
-    if (step.selector) {
-      targetEl = document.querySelector(step.selector);
-      if (targetEl) {
-        // Scroll element into view synchronously. Using 'smooth' caused misalignment when
-        // computing boundingClientRect() before the scroll finished, so prefer instant scroll.
-        targetEl.scrollIntoView({ block: "center" });
-        const rect = targetEl.getBoundingClientRect();
-        if (rect.width > 10 && rect.height > 10) {
-          targetRect = rect;
-        }
+  document.addEventListener("click", event => {
+    if (!target || panel.contains(event.target)) return;
+    if (target.contains(event.target)) {
+      if (target.matches("a")) sessionStorage.setItem(key, String(index + 1));
+      else if (target.matches('[data-i18n="recipes_add_btn"], [data-i18n="purchases_add_btn"]')) {
+        const next = index + 1;
+        requestAnimationFrame(() => { if (index === next - 1) go(next); });
       }
-    }
-    // Show highlight if we have a valid target
-    if (targetRect) {
-      const padding = 12;
-      const offset = step.highlightOffset || {
-        top: 0,
-        right: 0,
-        bottom: 0,
-        left: 0
-      };
-      const top = targetRect.top - padding + (offset.top || 0);
-      const left = targetRect.left - padding + (offset.left || 0);
-      const width = targetRect.width + padding * 2 - (offset.left || 0) - (offset.right || 0);
-      const height = targetRect.height + padding * 2 - (offset.top || 0) - (offset.bottom || 0);
-      highlightEl.style.display = "block";
-      highlightEl.style.top = top + "px";
-      highlightEl.style.left = left + "px";
-      highlightEl.style.width = width + "px";
-      highlightEl.style.height = height + "px";
     } else {
-      highlightEl.style.display = "none";
+      end();
     }
-    backdropEl.style.display = "block";
-    panelEl.style.display = "block";
-    const isFirst = currentIndex === 0;
-    const isLast = currentIndex === STEPS.length - 1;
-    const showDemo = !!step.showDemoButton && typeof window.ppLoadSampleDataFromTour === "function";
-    panelEl.innerHTML = `
-      <div class="pp-tour-title">${ppText(step.title)}</div>
-      <div class="pp-tour-text">${ppText(step.text)}</div>
-      <div class="pp-tour-footer">
-        <button class="pp-tour-btn pp-tour-btn-ghost" data-pp-tour="exit">${ppText("Exit")}</button>
-        ${!isFirst ? '<button class="pp-tour-btn pp-tour-btn-secondary" data-pp-tour="back">' + ppText("Back") + '</button>' : ''}
-        ${showDemo ? '<button class="pp-tour-btn pp-tour-btn-secondary" data-pp-tour="demo">' + ppText("Explore an example") + '</button>' : ''}
-        <button class="pp-tour-btn pp-tour-btn-primary" data-pp-tour="next">${ppText(isLast ? "Finish" : "Next")}</button>
-      </div>
-    `;
-    // Position panel relative to target (or bottom-center if no target)
-    setTimeout(() => {
-      const panelRect = panelEl.getBoundingClientRect();
-      let top, left;
-      if (targetRect) {
-        const margin = 24;
-        const maxTop = window.innerHeight - panelRect.height - 16;
-        top = Math.min(maxTop, targetRect.bottom + margin);
-        const centerX = targetRect.left + targetRect.width / 2;
-        left = centerX - panelRect.width / 2;
-        left = Math.max(16, Math.min(left, window.innerWidth - panelRect.width - 16));
-        // Compute arrow offset relative to panel
-        const arrowLeft = centerX - left;
-        panelEl.style.setProperty('--arrow-left', `${arrowLeft}px`);
-      } else {
-        top = window.innerHeight - panelRect.height - 32;
-        left = (window.innerWidth - panelRect.width) / 2;
-        panelEl.style.setProperty('--arrow-left', `${panelRect.width / 2}px`);
-      }
-      panelEl.style.top = top + "px";
-      panelEl.style.left = left + "px";
-    }, 0);
-    // Wire buttons
-    const exitBtn = panelEl.querySelector('[data-pp-tour="exit"]');
-    if (exitBtn) {
-      exitBtn.onclick = () => endTour();
-    }
-    const backBtn = panelEl.querySelector('[data-pp-tour="back"]');
-    if (backBtn) {
-      backBtn.onclick = () => {
-        if (currentIndex > 0) goToStep(currentIndex - 1);
-      };
-    }
-    const nextBtn = panelEl.querySelector('[data-pp-tour="next"]');
-    if (nextBtn) {
-      nextBtn.onclick = () => goToStep(currentIndex + 1);
-    }
-    const demoBtn = panelEl.querySelector('[data-pp-tour="demo"]');
-    if (demoBtn) {
-      demoBtn.onclick = () => {
-        if (typeof window.ppLoadSampleDataFromTour === "function") {
-          window.ppLoadSampleDataFromTour();
-        }
-      };
-    }
-  }
-  function startTourFromBeginning() {
-    goToStep(0);
-  }
-  // Exposed for Home button
-  function startTour() {
-    startTourFromBeginning();
-  }
-  function maybeResumeTourFromState() {
-    const state = readState();
-    if (!state || !state.active) return;
-    const idx = typeof state.index === "number" ? state.index : 0;
-    const step = STEPS[idx];
-    if (!step || step.page !== PAGE_ID) {
-      // State belongs to different page; do nothing here
-      return;
-    }
-    currentIndex = idx;
-    renderCurrentStep();
-  }
-  document.addEventListener("DOMContentLoaded", () => {
-    const btn = document.getElementById("btn-how-it-works");
-    if (btn) {
-      btn.addEventListener("click", startTour);
-    }
-    maybeResumeTourFromState();
+  }, true);
+  document.addEventListener("keydown", e => { if (index >= 0 && e.key === "Escape") end(); });
+  window.addEventListener("scroll", schedule, {passive:true,capture:true});
+  window.addEventListener("resize", schedule);
+  window.addEventListener("pageshow", () => {
+    const stored = sessionStorage.getItem(key);
+    if (stored !== null && steps[Number(stored)]?.page === page) go(Number(stored));
+    else if (stored !== null || target) end();
   });
+  document.getElementById("btn-how-it-works")?.addEventListener("click", () => go(0));
 })();

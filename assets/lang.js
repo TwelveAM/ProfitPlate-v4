@@ -586,6 +586,17 @@
    * remains unchanged.
    */
   const phrases = {
+    "Name the ingredient. Use Next to continue.": ["Introdu numele ingredientului. Apasă Înainte pentru a continua.","Escribe el nombre del ingrediente y pulsa Siguiente.","Saisissez le nom de l’ingrédient puis cliquez sur Suivant.","Inserisci il nome dell’ingrediente e premi Avanti."],
+    "Name the dish. Use Next to continue.": ["Introdu numele preparatului. Apasă Înainte pentru a continua.","Escribe el nombre del plato y pulsa Siguiente.","Saisissez le nom du plat puis cliquez sur Suivant.","Inserisci il nome del piatto e premi Avanti."],
+    "Exit example": ["Închide exemplul","Salir del ejemplo","Quitter l’exemple","Esci dall’esempio"],
+    "Open Purchases to enter supplier prices.": ["Deschide Achiziții pentru a introduce prețurile furnizorilor.","Abre Compras para registrar precios.","Ouvrez les achats pour saisir les prix fournisseurs.","Apri Acquisti per inserire i prezzi."],
+    "Open the ingredient form here.": ["Apasă aici pentru a deschide formularul de ingredient.","Abre aquí el formulario de ingredientes.","Ouvrez ici le formulaire d’ingrédient.","Apri qui il modulo ingredienti."],
+    "Open Recipes to build a dish.": ["Deschide Rețete pentru a calcula un preparat.","Abre Recetas para crear un plato.","Ouvrez les recettes pour créer un plat.","Apri Ricette per creare un piatto."],
+    "Open the recipe form here.": ["Apasă aici pentru a deschide formularul de rețetă.","Abre aquí el formulario de recetas.","Ouvrez ici le formulaire de recette.","Apri qui il modulo ricetta."],
+    "Open Settings to adjust costing and backups.": ["Deschide Setări pentru calculul costurilor și copii de rezervă.","Abre Ajustes para configurar costes y copias.","Ouvrez les réglages pour les coûts et sauvegardes.","Apri Impostazioni per costi e backup."],
+    "This switch chooses live or fixed prices.": ["Aici alegi între prețuri actualizate și prețuri fixate.","Elige entre precios actuales o fijos.","Choisissez entre prix actualisés et prix fixes.","Scegli prezzi aggiornati o fissi."],
+    "Set the food cost percentage used for target prices.": ["Aici setezi procentul folosit pentru prețul țintă.","Define el porcentaje para calcular precios objetivo.","Fixez le pourcentage pour les prix cibles.","Imposta la percentuale per i prezzi obiettivo."],
+    "Download a backup with this button.": ["De aici poți descărca o copie de rezervă.","Descarga una copia con este botón.","Téléchargez une sauvegarde avec ce bouton.","Scarica un backup con questo pulsante."],
     "Meat & Fish": ["Carne și pește","Carne y pescado","Viandes et poissons","Carne e pesce"],
     "Dairy & Eggs": ["Lactate și ouă","Lácteos y huevos","Produits laitiers et œufs","Latticini e uova"],
     "Vegetables & Fruit": ["Legume și fructe","Verduras y frutas","Fruits et légumes","Frutta e verdura"],

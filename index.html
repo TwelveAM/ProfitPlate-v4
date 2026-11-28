@@ -94,11 +94,8 @@
     <script src="assets/app.js"></script>
     <script src="assets/tour.js"></script>
     <script>
-      if (window.ppStore.getRecipes().length && !location.search && !localStorage.getItem("pp4_tour_state")) location.replace("recipes.html");
-      document.getElementById("btn-example").onclick = () => {
-        window.ppLoadSampleDataFromTour();
-        location.href = "recipes.html";
-      };
+      if (window.ppStore.getRecipes().length && !location.search && !sessionStorage.getItem("pp4_tour_steps")) location.replace("recipes.html");
+      document.getElementById("btn-example").onclick = window.ppExample.open;
       // Render the header when the page loads
       document.addEventListener('DOMContentLoaded', function () {
         if (typeof renderHeader === 'function') {
