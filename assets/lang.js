@@ -586,6 +586,8 @@
    * remains unchanged.
    */
   const phrases = {
+    "Dark mode": ["Mod întunecat","Modo oscuro","Mode sombre","Modalità scura"],
+    "Light mode": ["Mod luminos","Modo claro","Mode clair","Modalità chiara"],
     "Name the ingredient. Use Next to continue.": ["Introdu numele ingredientului. Apasă Înainte pentru a continua.","Escribe el nombre del ingrediente y pulsa Siguiente.","Saisissez le nom de l’ingrédient puis cliquez sur Suivant.","Inserisci il nome dell’ingrediente e premi Avanti."],
     "Name the dish. Use Next to continue.": ["Introdu numele preparatului. Apasă Înainte pentru a continua.","Escribe el nombre del plato y pulsa Siguiente.","Saisissez le nom du plat puis cliquez sur Suivant.","Inserisci il nome del piatto e premi Avanti."],
     "Exit example": ["Închide exemplul","Salir del ejemplo","Quitter l’exemple","Esci dall’esempio"],
@@ -988,6 +990,11 @@
   window.ppText = ppText;
   function applyLanguage(lang) {
     document.documentElement.lang = lang;
+    const themeButton = document.getElementById("theme-toggle");
+    if (themeButton) {
+      themeButton.setAttribute("aria-label", ppText("Dark mode", lang));
+      themeButton.title = ppText(document.documentElement.dataset.theme === "dark" ? "Light mode" : "Dark mode", lang);
+    }
     document.querySelectorAll("[data-phrase]").forEach(el => el.textContent = ppText(el.dataset.phrase, lang));
     const dict = translations[lang] || translations.en;
     // Translate elements with data-i18n attributes (text content)

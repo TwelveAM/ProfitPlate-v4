@@ -430,3 +430,52 @@ hr {
     padding: 4px 6px;
   }
 }
+
+/* Keep the centered navigation independent of the theme control. */
+.header-inner nav { position: relative; }
+#theme-toggle {
+  position: absolute;
+  inset-inline-end: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  font-size: 25px;
+  line-height: 1;
+}
+#theme-toggle:hover { background: rgba(110, 130, 120, .16); }
+#theme-toggle:focus-visible { outline: 2px solid currentColor; }
+@media (max-width: 600px) {
+  #theme-toggle { top: 0; transform: none; }
+}
+@media screen {
+  html[data-theme="dark"] {
+    color-scheme: dark;
+    --surface: #202827;
+    --edge: #47534f;
+    --text: #eef3ef;
+    --muted: #c2cbc6;
+    --green: #8ad8ae;
+    background: #151b19;
+  }
+  [data-theme="dark"] body { background: #151b19; color: var(--text); }
+  [data-theme="dark"] :is(header, table, .recipe-box, .card-updated, .settings-box, .pp-tour-panel) {
+    background: var(--surface); border-color: var(--edge); color: var(--text);
+  }
+  [data-theme="dark"] :is(input, select, textarea, .form-select) {
+    background: #18201d; border-color: var(--edge); color: var(--text);
+  }
+  [data-theme="dark"] :is(input, select, textarea):focus { border-color: var(--green); }
+  [data-theme="dark"] :is(.recipe-title, .settings-title, .card-updated-title) { color: var(--green); }
+  [data-theme="dark"] :is(th, .text-muted, .settings-note, .recipe-summary, .recipe-scale, .card-updated small, .pp-tour-btn-ghost) { color: var(--muted); }
+  [data-theme="dark"] :is(thead, .btn-secondary, .filter-pill, .pp-tour-btn-secondary) { background: #34423b; color: var(--text); }
+  [data-theme="dark"] :is(hr, td, th) { border-color: var(--edge); }
+  [data-theme="dark"] .nav-link { color: var(--text); }
+  [data-theme="dark"] .nav-link:hover { background-color: #34473d; }
+  [data-theme="dark"] .danger-zone h3 { color: #ffaba3; }
+  [data-theme="dark"] .pp-tour-panel::before { border-bottom-color: var(--surface); }
+}

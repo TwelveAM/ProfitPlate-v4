@@ -2,23 +2,26 @@
 // Shared header/banner for all ProfitPlate v2 pages with accessible icons
 
 (function () {
-  function ensureHeaderStyles() {
-    if (document.getElementById("pp-header-style-v2")) return;
-
-    const css = ``;
-    // Styles are defined in assets/styles.css, so we don't need inline CSS here.
-    const style = document.createElement("style");
-    style.id = "pp-header-style-v2";
-    style.textContent = css;
-    document.head.appendChild(style);
+  const themeKey = "profitplate.v4.theme";
+  function applyTheme(dark) {
+    document.documentElement.dataset.theme = dark ? "dark" : "light";
+    const button = document.getElementById("theme-toggle");
+    if (!button) return;
+    button.textContent = dark ? "☀" : "☾";
+    button.setAttribute("aria-pressed", String(dark));
+    button.setAttribute("aria-label", ppText("Dark mode"));
+    button.title = ppText(dark ? "Light mode" : "Dark mode");
   }
-
-    /**
-     * Render the shared header into #site-header and highlight the active page.
-     * @param {string} activePage - one of "home", "purchases", "recipes", "settings".
-     */
+  function restoreTheme() {
+    try { applyTheme(localStorage.getItem(themeKey) === "dark"); }
+    catch { applyTheme(false); }
+  }
+  restoreTheme();
+  window.addEventListener("pageshow", restoreTheme);
+  window.addEventListener("storage", e => {
+    if (e.key === themeKey || e.key === null) restoreTheme();
+  });
   function renderHeader(activePage) {
-    ensureHeaderStyles();
     const host = document.getElementById("site-header");
     if (!host) return;
     host.innerHTML = `
@@ -39,10 +42,17 @@
         <li><a class="nav-link" data-page="recipes" href="recipes.html" data-i18n="nav_recipes">Recipes</a></li>
         <li><a class="nav-link" data-page="settings" href="settings.html" data-i18n="nav_settings">Settings</a></li>
       </ul>
+      <button type="button" id="theme-toggle"></button>
     </nav>
   </div>
 </header>
     `;
+    applyTheme(document.documentElement.dataset.theme === "dark");
+    host.querySelector("#theme-toggle").onclick = () => {
+      const dark = document.documentElement.dataset.theme !== "dark";
+      applyTheme(dark);
+      try { localStorage.setItem(themeKey, dark ? "dark" : "light"); } catch {}
+    };
     if (window.ppExample?.active) {
       const item = document.createElement("li");
       const exit = document.createElement("button");
